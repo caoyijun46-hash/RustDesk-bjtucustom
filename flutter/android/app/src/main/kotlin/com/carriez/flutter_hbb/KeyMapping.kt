@@ -32,6 +32,15 @@ object KeyMapping {
     @Volatile
     var enabled: Boolean = false
 
+    /**
+     * Whether a remote *controller* session is active. The AccessibilityService
+     * runs in the controller app too (not only when this device is being
+     * controlled), so MainService.isStart — which tracks screen-capture — is
+     * always false here. Flutter pushes this flag on connect/disconnect.
+     */
+    @Volatile
+    var sessionActive: Boolean = false
+
     @Volatile
     private var rules: List<Rule> = emptyList()
 
@@ -51,7 +60,7 @@ object KeyMapping {
      */
     fun shouldCapture(event: KeyEvent): Boolean {
         if (!enabled) return false
-        if (!MainService.isStart) return false           // only during an active session
+        if (!sessionActive) return false                 // only during an active remote session
         val hid = toUsbHid(event.keyCode) ?: return false
         // A modifier key press alone is only captured if some rule's main key
         // is that modifier; otherwise let it pass so the OS keeps normal state.

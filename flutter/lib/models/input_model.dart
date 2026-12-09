@@ -1518,6 +1518,17 @@ class InputModel {
     if (!isWeb && enter) {
       bind.setCurSessionId(sessionId: sessionId);
     }
+    // Inform the Android key-mapping layer whether a remote session is live,
+    // so physical-key capture only runs while controlling (see KeyMapping.kt).
+    if (isAndroid) {
+      try {
+        final km = parent.target?.keyMappingModel;
+        if (km != null) {
+          km.sessionActive = enter;
+          km.pushToNative();
+        }
+      } catch (_) {}
+    }
   }
 
   /// Send mouse movement event with distance in [x] and [y].

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../common.dart';
 import '../../models/key_mapping_model.dart';
+import '../../models/model.dart';
 /// Settings page for the physical-keyboard remap layer on Android.
 ///
 /// Lets the user enable capture and manage the list of key combinations that
@@ -62,6 +63,18 @@ class _MobileKeyboardMappingPageState extends State<MobileKeyboardMappingPage> {
                 'Intercept selected combinations before the system and send them to the remote device. Requires the RustDesk Input accessibility service.')),
             value: _model.enabled,
             onChanged: _setEnabled,
+          ),
+          ListTile(
+            leading: const Icon(Icons.accessibility_new),
+            title: Text(translate('Open accessibility settings')),
+            subtitle: Text(translate(
+                'Key capture requires the RustDesk Input accessibility service to be enabled in system settings.')),
+            trailing: const Icon(Icons.arrow_forward_ios),
+            onTap: () async {
+              try {
+                await gFFI.invokeMethod('open_accessibility_settings', null);
+              } catch (_) {}
+            },
           ),
           const Divider(),
           for (final rule in _model.rules)

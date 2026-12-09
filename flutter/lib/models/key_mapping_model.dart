@@ -25,6 +25,10 @@ class KeyMappingModel {
   /// Master switch. When off, all physical keys behave normally.
   bool enabled = false;
 
+  /// Whether a remote controller session is currently live. Pushed to native
+  /// together with the rules; capture only runs when both are true.
+  bool sessionActive = false;
+
   /// The list of rules. Each rule: {hid, mods, enabled}.
   final List<KeyMappingRule> rules = [];
 
@@ -76,6 +80,7 @@ class KeyMappingModel {
     try {
       await parent.target?.invokeMethod('set_key_rules', {
         'enabled': enabled,
+        'sessionActive': sessionActive,
         'rules': rules.map((e) => e.toMap()).toList(),
       });
     } catch (e) {

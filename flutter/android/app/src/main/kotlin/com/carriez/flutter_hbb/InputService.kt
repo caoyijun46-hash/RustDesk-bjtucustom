@@ -784,6 +784,11 @@ class InputService : AccessibilityService() {
         } else {
             info.flags = FLAG_RETRIEVE_INTERACTIVE_WINDOWS
         }
+        // Key filtering must be enabled at runtime as well: setServiceInfo()
+        // replaces the XML-declared capabilities wholesale, so without this
+        // flag onKeyEvent() would never receive physical-key events.
+        info.flags = info.flags or FLAG_REQUEST_FILTER_KEY_EVENTS
+        info.eventTypes = android.view.accessibility.AccessibilityEvent.TYPE_WINDOWS_CHANGED
         setServiceInfo(info)
         fakeEditTextForTextStateCalculation = EditText(this)
         // Size here doesn't matter, we won't show this view.
