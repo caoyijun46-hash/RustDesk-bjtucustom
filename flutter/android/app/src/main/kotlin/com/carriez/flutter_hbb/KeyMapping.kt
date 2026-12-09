@@ -89,7 +89,7 @@ object KeyMapping {
         KeyEvent.KEYCODE_FORWARD_DEL -> 0x4c         // Delete
         KeyEvent.KEYCODE_INSERT -> 0x49
         KeyEvent.KEYCODE_HOME, KeyEvent.KEYCODE_MOVE_HOME -> 0x4a
-        KeyEvent.KEYCODE_END, KeyEvent.KEYCODE_MOVE_END -> 0x4d
+        KeyEvent.KEYCODE_MOVE_END -> 0x4d
         KeyEvent.KEYCODE_PAGE_UP -> 0x4b
         KeyEvent.KEYCODE_PAGE_DOWN -> 0x4e
         KeyEvent.KEYCODE_DPAD_UP -> 0x52
