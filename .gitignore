@@ -19,8 +19,8 @@ cert.pfx
 *jpg
 sciter.dll
 **pdb
-src/bridge_generated.rs
-src/bridge_generated.io.rs
+# src/bridge_generated.rs  # committed: CI skips generate-bridge
+# src/bridge_generated.io.rs  # committed
 *deb
 rustdesk
 *.cache
