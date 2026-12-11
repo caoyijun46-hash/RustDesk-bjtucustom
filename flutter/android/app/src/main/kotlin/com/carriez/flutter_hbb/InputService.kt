@@ -8,6 +8,7 @@ package com.carriez.flutter_hbb
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Intent
 import android.graphics.Path
 import android.os.Build
@@ -775,13 +776,20 @@ class InputService : AccessibilityService() {
         super.onServiceConnected()
         ctx = this
         notifyInputState()
-        // Do NOT call setServiceInfo() here. Providing our own
-        // AccessibilityServiceInfo replaces the manifest-declared capabilities
-        // (including canRequestFilterKeyEvents), which silently disables
-        // onKeyEvent(). UU Remote ships no runtime setServiceInfo() call and
-        // relies solely on the XML declaration — mirror that. The XML already
-        // sets canRequestFilterKeyEvents / canRetrieveWindowContent /
-        // canPerformGestures.
+        // setServiceInfo() IS required for key filtering: the system only
+        // installs an AccessibilityInputFilter KeyEvent stage when the active
+        // serviceInfo flags contain FLAG_REQUEST_FILTER_KEY_EVENTS (dumpsys
+        // showed 'A11yInputFilter features = [MotionEventInjector]' only, and
+        // onKeyEvent never fired without this). Keep RETRIEVE_INTERACTIVE_
+        // WINDOWS for the touch-injection path, IME flag on API 33+.
+        val info = AccessibilityServiceInfo()
+        info.flags = AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS or
+            AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+        if (Build.VERSION.SDK_INT >= 33) {
+            info.flags = info.flags or AccessibilityServiceInfo.FLAG_INPUT_METHOD_EDITOR
+        }
+        info.eventTypes = android.view.accessibility.AccessibilityEvent.TYPE_WINDOWS_CHANGED
+        setServiceInfo(info)
         fakeEditTextForTextStateCalculation = EditText(this)
         // Size here doesn't matter, we won't show this view.
         fakeEditTextForTextStateCalculation?.layoutParams = LayoutParams(100, 100)
