@@ -23,10 +23,6 @@ import android.view.KeyEvent as KeyEventAndroid
 import android.view.ViewConfiguration
 import android.graphics.Rect
 import android.media.AudioManager
-import android.accessibilityservice.AccessibilityServiceInfo
-import android.accessibilityservice.AccessibilityServiceInfo.FLAG_INPUT_METHOD_EDITOR
-import android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
-import android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS
 import android.view.inputmethod.EditorInfo
 import androidx.annotation.RequiresApi
 import java.util.*
@@ -779,18 +775,13 @@ class InputService : AccessibilityService() {
         super.onServiceConnected()
         ctx = this
         notifyInputState()
-        val info = AccessibilityServiceInfo()
-        if (Build.VERSION.SDK_INT >= 33) {
-            info.flags = FLAG_INPUT_METHOD_EDITOR or FLAG_RETRIEVE_INTERACTIVE_WINDOWS
-        } else {
-            info.flags = FLAG_RETRIEVE_INTERACTIVE_WINDOWS
-        }
-        // Key filtering must be enabled at runtime as well: setServiceInfo()
-        // replaces the XML-declared capabilities wholesale, so without this
-        // flag onKeyEvent() would never receive physical-key events.
-        info.flags = info.flags or FLAG_REQUEST_FILTER_KEY_EVENTS
-        info.eventTypes = android.view.accessibility.AccessibilityEvent.TYPE_WINDOWS_CHANGED
-        setServiceInfo(info)
+        // Do NOT call setServiceInfo() here. Providing our own
+        // AccessibilityServiceInfo replaces the manifest-declared capabilities
+        // (including canRequestFilterKeyEvents), which silently disables
+        // onKeyEvent(). UU Remote ships no runtime setServiceInfo() call and
+        // relies solely on the XML declaration — mirror that. The XML already
+        // sets canRequestFilterKeyEvents / canRetrieveWindowContent /
+        // canPerformGestures.
         fakeEditTextForTextStateCalculation = EditText(this)
         // Size here doesn't matter, we won't show this view.
         fakeEditTextForTextStateCalculation?.layoutParams = LayoutParams(100, 100)

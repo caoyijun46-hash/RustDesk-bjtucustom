@@ -59,9 +59,18 @@ object KeyMapping {
      * modifier keys are never separately "seen" by the app.
      */
     fun shouldCapture(event: KeyEvent): Boolean {
-        if (!enabled) return false
-        if (!sessionActive) return false                 // only during an active remote session
-        val hid = toUsbHid(event.keyCode) ?: return false
+        if (!enabled) {
+            Log.v(TAG, "skip: disabled")
+            return false
+        }
+        if (!sessionActive) {
+            Log.v(TAG, "skip: no session (enabled but sessionActive=false)")
+            return false                 // only during an active remote session
+        }
+        val hid = toUsbHid(event.keyCode) ?: run {
+            Log.v(TAG, "keyCode=${event.keyCode} not mapped to HID")
+            return false
+        }
         // A modifier key press alone is only captured if some rule's main key
         // is that modifier; otherwise let it pass so the OS keeps normal state.
         for (r in rules) {
@@ -69,9 +78,11 @@ object KeyMapping {
             // The main key matches; require that the *other* pressed modifiers
             // are a subset of the rule's declared modifiers.
             if (modifiersSatisfied(event, r.mods)) {
+                Log.d(TAG, "capture keyCode=${event.keyCode} hid=0x${hid.toString(16)} mods=${r.mods}")
                 return true
             }
         }
+        Log.v(TAG, "no rule matched hid=0x${hid.toString(16)} (rules=${rules.size})")
         return false
     }
 

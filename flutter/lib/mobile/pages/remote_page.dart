@@ -122,6 +122,10 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    // A remote session is now live: allow the Android accessibility key-mapper
+    // to intercept physical keys (see KeyMapping.kt). Not tied to touch.
+    gFFI.keyMappingModel.sessionActive = true;
+    gFFI.keyMappingModel.pushToNative();
     gFFI.ffiModel.updateEventListener(sessionId, widget.id);
     gFFI.start(
       widget.id,
@@ -188,6 +192,8 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
   Future<void> dispose() async {
     HardwareKeyboard.instance.removeHandler(_handleLocalKeyEvent);
     WidgetsBinding.instance.removeObserver(this);
+    gFFI.keyMappingModel.sessionActive = false;
+    gFFI.keyMappingModel.pushToNative();
     // Close the session up-front. `gFFI.close()` below only calls `sessionClose`
     // after several awaits (canvas save, image update, the `enable_soft_keyboard`
     // platform call), so if the app is backgrounded while this page is disposing,
